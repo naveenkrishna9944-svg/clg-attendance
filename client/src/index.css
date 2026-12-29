@@ -1,0 +1,32 @@
+@import "tailwindcss";
+
+@keyframes scanline {
+  0%, 100% {
+    transform: translateY(0%);
+  }
+  50% {
+    transform: translateY(180px);
+  }
+}
+
+.animate-scanline {
+  animation: scanline 2.2s ease-in-out infinite;
+}
+
+@media print {
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .print-only-card {
+    position: static !important;
+    box-shadow: none !important;
+    border: 1px solid #cbd5e1 !important;
+    margin: 0 auto !important;
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+}
