@@ -60,7 +60,26 @@ export const attendanceLogs = sqliteTable(
   (table) => [uniqueIndex('attendance_session_student_idx').on(table.sessionId, table.studentId)]
 );
 
+export const dailyAttendance = sqliteTable(
+  'daily_attendance',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    attendanceDate: text('attendance_date').notNull(),
+    studentId: integer('student_id')
+      .notNull()
+      .references(() => students.id, { onDelete: 'cascade' }),
+    markedAt: text('marked_at').notNull(),
+    method: text('method', { enum: ['BARCODE', 'QR', 'MANUAL'] }).notNull(),
+    status: text('status', {
+      enum: ['PRESENT', 'LATE', 'ABSENT', 'ON_DUTY', 'EXCUSED'],
+    }).notNull(),
+    auditNote: text('audit_note'),
+  },
+  (table) => [uniqueIndex('daily_attendance_date_student_idx').on(table.attendanceDate, table.studentId)]
+);
+
 export type Student = typeof students.$inferSelect;
 export type Course = typeof courses.$inferSelect;
 export type Session = typeof sessions.$inferSelect;
 export type AttendanceLog = typeof attendanceLogs.$inferSelect;
+export type DailyAttendance = typeof dailyAttendance.$inferSelect;

@@ -8,6 +8,13 @@
       "when": 1798505707015,
       "tag": "0000_bizarre_george_stacy",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "6",
+      "when": 1798737374004,
+      "tag": "0001_daily_attendance",
+      "breakpoints": true
     }
   ]
 }

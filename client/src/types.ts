@@ -1,4 +1,4 @@
-export type AttendanceStatus = 'PRESENT' | 'LATE' | 'ABSENT' | 'EXCUSED';
+export type AttendanceStatus = 'PRESENT' | 'LATE' | 'ABSENT' | 'ON_DUTY' | 'EXCUSED';
 export type ScanMethod = 'BARCODE' | 'QR' | 'MANUAL';
 
 export interface Student {
@@ -13,34 +13,8 @@ export interface Student {
   createdAt: string;
 }
 
-export interface Course {
-  id: number;
-  code: string;
-  name: string;
-  department: string;
-  semester: number;
-  createdAt: string;
-}
-
-export interface SessionSummary {
-  id: number;
-  courseId: number;
-  courseCode: string;
-  courseName: string;
-  department?: string;
-  sessionDate: string;
-  period: string;
-  startsAt: string;
-  graceMinutes: number;
-  requireNonce: boolean;
-  createdAt: string;
-  counts?: { present: number; late: number; excused: number; absent: number };
-  markedCount?: number;
-}
-
 export interface AttendanceRecord {
   id: number;
-  sessionId: number;
   studentId: number;
   rollNo: string;
   studentName: string;
@@ -52,11 +26,12 @@ export interface AttendanceRecord {
   auditNote: string | null;
 }
 
-export interface SessionAttendanceResponse {
-  session: SessionSummary;
+export interface DailyAttendanceResponse {
+  date: string;
   summary: {
     present: number;
     late: number;
+    onDuty: number;
     excused: number;
     absent: number;
     totalActiveStudents: number;
@@ -83,18 +58,9 @@ export interface ScanResponse {
   };
 }
 
-export interface SessionNonceResponse {
-  sessionId: number;
-  nonce: string;
-  expiresAt: string;
-  ttlSeconds: number;
-  qrSvg: string;
-}
-
 export interface AttendanceSummaryResponse {
   activeStudents: number;
-  byDate: Array<{ date: string; sessions: number; attended: number; possible: number; percentage: number }>;
-  byCourse: Array<{ courseId: number; courseCode: string; courseName: string; sessions: number; attended: number; late: number; possible: number; percentage: number }>;
+  byDate: Array<{ date: string; present: number; late: number; absent: number; onDuty: number; excused: number; possible: number }>;
 }
 
 export interface CsvImportResult {

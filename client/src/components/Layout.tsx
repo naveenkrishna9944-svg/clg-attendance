@@ -1,11 +1,10 @@
 import { NavLink, Outlet } from 'react-router-dom';
-import { BookOpen, LayoutDashboard, ScanLine, Users } from 'lucide-react';
+import { LayoutDashboard, ScanLine, Users } from 'lucide-react';
 
 const navItems = [
   { to: '/scan', label: 'Kiosk Scan', icon: ScanLine },
   { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { to: '/students', label: 'Students', icon: Users },
-  { to: '/courses', label: 'Courses & Sessions', icon: BookOpen },
 ];
 
 export function Layout() {

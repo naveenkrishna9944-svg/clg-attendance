@@ -2,12 +2,9 @@ import type {
   AttendanceRecord,
   AttendanceStatus,
   AttendanceSummaryResponse,
-  Course,
   CsvImportResult,
   ScanResponse,
-  SessionAttendanceResponse,
-  SessionNonceResponse,
-  SessionSummary,
+  DailyAttendanceResponse,
   Student,
 } from './types';
 
@@ -53,44 +50,17 @@ export const api = {
   importStudentsCsv: (csv: string) =>
     request<CsvImportResult>('/api/students/import', { method: 'POST', body: JSON.stringify({ csv }) }),
 
-  // Courses
-  listCourses: () => request<Course[]>('/api/courses'),
-  createCourse: (body: { code: string; name: string; department: string; semester: number }) =>
-    request<Course>('/api/courses', { method: 'POST', body: JSON.stringify(body) }),
-  deleteCourse: (id: number) =>
-    request<{ ok: boolean }>(`/api/courses/${id}`, { method: 'DELETE' }),
-
-  // Sessions
-  listSessions: (params?: { date?: string; courseId?: number }) => {
-    const sp = new URLSearchParams();
-    if (params?.date) sp.set('date', params.date);
-    if (params?.courseId) sp.set('courseId', String(params.courseId));
-    const qs = sp.toString();
-    return request<SessionSummary[]>(`/api/sessions${qs ? `?${qs}` : ''}`);
-  },
-  createSession: (body: {
-    courseId: number;
-    sessionDate: string;
-    period: string;
-    startsAt?: string;
-    graceMinutes: number;
-    requireNonce: boolean;
-  }) => request<SessionSummary>('/api/sessions', { method: 'POST', body: JSON.stringify(body) }),
-  updateSession: (id: number, body: { graceMinutes?: number; requireNonce?: boolean }) =>
-    request<SessionSummary>(`/api/sessions/${id}`, { method: 'PATCH', body: JSON.stringify(body) }),
-  deleteSession: (id: number) =>
-    request<{ ok: boolean }>(`/api/sessions/${id}`, { method: 'DELETE' }),
-  getSessionNonce: (id: number) => request<SessionNonceResponse>(`/api/sessions/${id}/qr-nonce`),
-  getSessionAttendance: (id: number, params?: { q?: string; status?: string }) => {
+  // Daily attendance
+  getDayAttendance: (date: string, params?: { q?: string; status?: string }) => {
     const sp = new URLSearchParams();
     if (params?.q) sp.set('q', params.q);
     if (params?.status && params.status !== 'ALL') sp.set('status', params.status);
     const qs = sp.toString();
-    return request<SessionAttendanceResponse>(`/api/sessions/${id}/attendance${qs ? `?${qs}` : ''}`);
+    return request<DailyAttendanceResponse>(`/api/attendance/day/${date}${qs ? `?${qs}` : ''}`);
   },
 
   // Attendance
-  scan: async (body: { sessionId: number; code: string; sessionNonce?: string }): Promise<{ status: number; data: ScanResponse }> => {
+  scan: async (body: { code: string }): Promise<{ status: number; data: ScanResponse }> => {
     const res = await fetch('/api/attendance/scan', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -101,13 +71,11 @@ export const api = {
   },
   overrideAttendance: (id: number, body: { status: AttendanceStatus; auditNote: string }) =>
     request<AttendanceRecord>(`/api/attendance/${id}`, { method: 'PATCH', body: JSON.stringify(body) }),
-  manualMark: (body: { sessionId: number; studentId: number; status: AttendanceStatus; auditNote: string }) =>
+  manualMark: (body: { date: string; studentId: number; status: AttendanceStatus; auditNote: string }) =>
     request<AttendanceRecord>('/api/attendance/manual', { method: 'POST', body: JSON.stringify(body) }),
   getSummary: () => request<AttendanceSummaryResponse>('/api/attendance/summary'),
-  exportCsvUrl: (params?: { sessionId?: number; courseId?: number; date?: string }) => {
+  exportCsvUrl: (params?: { date?: string }) => {
     const sp = new URLSearchParams();
-    if (params?.sessionId) sp.set('sessionId', String(params.sessionId));
-    if (params?.courseId) sp.set('courseId', String(params.courseId));
     if (params?.date) sp.set('date', params.date);
     const qs = sp.toString();
     return `/api/attendance/export.csv${qs ? `?${qs}` : ''}`;

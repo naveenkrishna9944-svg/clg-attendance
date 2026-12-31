@@ -4,8 +4,6 @@ import cors from 'cors';
 import express, { type NextFunction, type Request, type Response } from 'express';
 import type { AppDb } from './db/index.js';
 import { createAttendanceRouter } from './routes/attendance.js';
-import { createCoursesRouter } from './routes/courses.js';
-import { createSessionsRouter } from './routes/sessions.js';
 import { createStudentsRouter } from './routes/students.js';
 
 export function createApp(db: AppDb) {
@@ -19,8 +17,6 @@ export function createApp(db: AppDb) {
   });
 
   app.use('/api/students', createStudentsRouter(db));
-  app.use('/api/courses', createCoursesRouter(db));
-  app.use('/api/sessions', createSessionsRouter(db));
   app.use('/api/attendance', createAttendanceRouter(db));
 
   app.use('/api', (_req, res) => {
